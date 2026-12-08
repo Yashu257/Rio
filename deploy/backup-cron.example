@@ -1,0 +1,5 @@
+# RIO automated backup — every 6 hours, keep 14 days.
+# The backup endpoint requires the owner token; on the server itself use the
+# token file directly. Adjust paths to your install.
+17 */6 * * * jarvis curl -fsS -X POST -H "X-Jarvis-Token: $(cat /opt/jarvis/backend/data/.api_token)" http://127.0.0.1:4177/api/backup > /dev/null
+23 3 * * * jarvis find /opt/jarvis/backups -name 'data-backup-*.tar.gz' -mtime +14 -delete

@@ -1,0 +1,16 @@
+{
+  "method": "train voices amy+ryan; validation voice alan (cross-voice, unseen speaker)",
+  "train_acc": 1.0,
+  "val_acc_cross_voice": 0.9758064516129032,
+  "val_pos_score_min": 0.19041438400745392,
+  "val_neg_score_max": 0.7916381359100342,
+  "threshold": 0.5,
+  "n_train": 496,
+  "n_val": 248,
+  "test_xtts_rio1_score": 0.6024006009101868,
+  "test_xtts_rio2_score": 0.9939832091331482,
+  "test_unseen_phrase_amy_score": 0.9995624423027039,
+  "test_unseen_phrase_alan_score": 0.7074624300003052,
+  "test_piper_hey_jarvis_score": 0.017352793365716934,
+  "test_piper_control_score": 0.0010103947715833783
+}

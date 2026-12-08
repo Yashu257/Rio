@@ -1,0 +1,255 @@
+{
+ "generated": "2026-11-19T16:51:55",
+ "counts": {
+  "COMPLETE": 28,
+  "BLOCKED": 5,
+  "PARTIAL": 2
+ },
+ "results": [
+  {
+   "id": 1,
+   "category": "Core orchestration",
+   "requirement": "Understand -> plan -> execute -> respond pipeline completes a task",
+   "status": "COMPLETE",
+   "evidence": "task status=Completed, intent=capabilities"
+  },
+  {
+   "id": 2,
+   "category": "Agent registry",
+   "requirement": "8 specialist agents registered with contracts",
+   "status": "COMPLETE",
+   "evidence": "8 agents returned"
+  },
+  {
+   "id": 3,
+   "category": "Tool execution",
+   "requirement": "A registered tool executes and its result is verified on disk",
+   "status": "COMPLETE",
+   "evidence": "status=Completed, file on disk=True"
+  },
+  {
+   "id": 4,
+   "category": "Authentication",
+   "requirement": "Protected endpoints reject missing token, accept valid token",
+   "status": "COMPLETE",
+   "evidence": "no-token=401, with-token=200"
+  },
+  {
+   "id": 5,
+   "category": "Authorization",
+   "requirement": "Companion credentials cannot invoke owner-only approval endpoints",
+   "status": "COMPLETE",
+   "evidence": "approve with device token -> HTTP 401"
+  },
+  {
+   "id": 6,
+   "category": "Memory persistence",
+   "requirement": "Stored memory is recalled and present in the persistent store",
+   "status": "COMPLETE",
+   "evidence": "on disk=True, recall HTTP=200"
+  },
+  {
+   "id": 7,
+   "category": "RAG retrieval",
+   "requirement": "Semantic (zero-keyword) query retrieves the doc; deletion removes it from results",
+   "status": "COMPLETE",
+   "evidence": "semantic hit before delete=True, present after delete=False"
+  },
+  {
+   "id": 8,
+   "category": "Document ingestion",
+   "requirement": "A text document ingests into chunks with embeddings",
+   "status": "COMPLETE",
+   "evidence": "sources include marker=True"
+  },
+  {
+   "id": 9,
+   "category": "Embeddings",
+   "requirement": "All knowledge chunks carry real embeddings from a named provider",
+   "status": "COMPLETE",
+   "evidence": "chunks=10, embedded=10, provider=Ollama (local embedding model) (nomic-embed-text)"
+  },
+  {
+   "id": 10,
+   "category": "OpenAI live API",
+   "requirement": "OpenAI answers a real minimal generation request",
+   "status": "COMPLETE",
+   "evidence": "ok=True, model=gpt-4o-mini, latencyMs=1186, error=None"
+  },
+  {
+   "id": 11,
+   "category": "Claude live API",
+   "requirement": "Anthropic Claude answers a real minimal generation request",
+   "status": "COMPLETE",
+   "evidence": "ok=True, model=claude-haiku-4-5, latencyMs=1963, error=None"
+  },
+  {
+   "id": 12,
+   "category": "Gemini live API",
+   "requirement": "Gemini answers a real generation request",
+   "status": "BLOCKED",
+   "evidence": "GEMINI_API_KEY not provided by Karna \u2014 adapter exists, no request was made (honest not-configured response verified)"
+  },
+  {
+   "id": 13,
+   "category": "Ollama generation",
+   "requirement": "Ollama (local) answers a real minimal generation request",
+   "status": "COMPLETE",
+   "evidence": "ok=True, model=qwen2.5:0.5b, latencyMs=2217, error=None"
+  },
+  {
+   "id": 14,
+   "category": "Two-provider collaboration",
+   "requirement": "Two live providers answer and are analysed together",
+   "status": "COMPLETE",
+   "evidence": "mode=LIVE \u2014 2 real provider response(s) received, live=2"
+  },
+  {
+   "id": 15,
+   "category": "Three-provider collaboration",
+   "requirement": "Three live providers (OpenAI, Anthropic, Ollama) collaborate",
+   "status": "COMPLETE",
+   "evidence": "mode=LIVE \u2014 3 real provider response(s) received, live=3"
+  },
+  {
+   "id": 16,
+   "category": "Claim-level disagreement analysis",
+   "requirement": "Structured claims with supporters/contradictors, agreements and disagreements over the actual views",
+   "status": "COMPLETE",
+   "evidence": "analyst=OpenAI, claims=3, agreements=1, disagreements=1"
+  },
+  {
+   "id": 17,
+   "category": "XTTS voice generation",
+   "requirement": "Cloned Ananta voice generates real audio via /api/voice/speak",
+   "status": "COMPLETE",
+   "evidence": "HTTP=200, bytes=246924, wall=49s, engine=XTTS v2 (local clone, free \u2014 Ananta reference, persistent service)"
+  },
+  {
+   "id": 18,
+   "category": "XTTS persistent-service performance",
+   "requirement": "Model stays loaded between requests; generation skips the per-call reload",
+   "status": "COMPLETE",
+   "evidence": "service loaded=True, via service=True, genSeconds=49.3, wall=49s vs per-call baseline 90-123s"
+  },
+  {
+   "id": 19,
+   "category": "Piper fallback",
+   "requirement": "Piper speaks directly, and auto mode falls back to Piper when the clone is unavailable",
+   "status": "COMPLETE",
+   "evidence": "direct=True, failure-injection fallback=True, clip restored=True"
+  },
+  {
+   "id": 20,
+   "category": "Voice cancellation",
+   "requirement": "Emergency stop cancels an in-flight XTTS generation (HTTP 409, no false success)",
+   "status": "COMPLETE",
+   "evidence": "speak during stop -> HTTP 409"
+  },
+  {
+   "id": 21,
+   "category": "Microphone input",
+   "requirement": "Speech-to-text transcribes real audio locally (whisper.cpp)",
+   "status": "PARTIAL",
+   "evidence": "STT pipeline verified ('transcription pipeline verification sentence.'); physical microphone capture remains HARDWARE-PENDING (no mic in this VM)"
+  },
+  {
+   "id": 22,
+   "category": "Speaker output",
+   "requirement": "Generated speech is playable audio returned to the client",
+   "status": "PARTIAL",
+   "evidence": "TTS audio generation verified in tests 17/19; physical speaker playback remains HARDWARE-PENDING (no speakers in this VM)"
+  },
+  {
+   "id": 23,
+   "category": "Browser automation",
+   "requirement": "Playwright agent navigates a page and extracts verified content",
+   "status": "COMPLETE",
+   "evidence": "verified=True, title=JARVIS Browse Verification Page; external sites from this sandbox remain proxy-blocked (documented)"
+  },
+  {
+   "id": 24,
+   "category": "Windows automation",
+   "requirement": "Desktop tools execute on a real Windows PC",
+   "status": "BLOCKED",
+   "evidence": "No Windows device has ever been paired in this environment \u2014 agent logic is Linux-verified only; 16-step Windows checklist stays PENDING (docs/WINDOWS_TEST_CHECKLIST.md)"
+  },
+  {
+   "id": 25,
+   "category": "File operations",
+   "requirement": "Local agent copies a file inside approved roots and the copy verifies",
+   "status": "COMPLETE",
+   "evidence": "copy verified on disk=True"
+  },
+  {
+   "id": 26,
+   "category": "Email delivery",
+   "requirement": "An approved email is delivered via a real provider",
+   "status": "BLOCKED",
+   "evidence": "No EMAIL_* provider configuration exists (Karna has not configured SMTP/Resend) \u2014 implementation + stub-protocol tests done in Stage 6; honest not-configured failures verified 2026-11-19"
+  },
+  {
+   "id": 27,
+   "category": "WhatsApp delivery",
+   "requirement": "An approved WhatsApp message is delivered via the Cloud API",
+   "status": "BLOCKED",
+   "evidence": "No WHATSAPP_* configuration exists (no Meta app/Business number provided) \u2014 implementation + stub-protocol tests done in Stage 6; honest not-configured failures verified 2026-11-19"
+  },
+  {
+   "id": 28,
+   "category": "Android pairing (API)",
+   "requirement": "Owner-issued code pairs a device; session works with device token",
+   "status": "COMPLETE",
+   "evidence": "paired=True, session state HTTP=200"
+  },
+  {
+   "id": 29,
+   "category": "Android chat",
+   "requirement": "Chat round-trip on a physical Android device",
+   "status": "BLOCKED",
+   "evidence": "No Android device/emulator available (no KVM); APK builds (debug signed + release unsigned) and the companion API are verified \u2014 on-device run PENDING Karna installing the APK"
+  },
+  {
+   "id": 30,
+   "category": "Emergency stop",
+   "requirement": "While latched, state-changing work is refused and nothing is written; resume restores service",
+   "status": "COMPLETE",
+   "evidence": "while stopped: status=Blocked HTTP=200; file created=False"
+  },
+  {
+   "id": 31,
+   "category": "Device revocation",
+   "requirement": "Revoked device token is rejected immediately",
+   "status": "COMPLETE",
+   "evidence": "session after revoke -> HTTP 401"
+  },
+  {
+   "id": 32,
+   "category": "Backup and restore",
+   "requirement": "A backup archive restores byte-identical data",
+   "status": "COMPLETE",
+   "evidence": "backup=data-backup-2026-11-19T16-51-53-671Z.tar.gz, memory.json hash match=True"
+  },
+  {
+   "id": 33,
+   "category": "Restart recovery",
+   "requirement": "Backend restart preserves the emergency-stop latch (fail-closed) and recovers health",
+   "status": "COMPLETE",
+   "evidence": "latch still engaged after restart=True"
+  },
+  {
+   "id": 34,
+   "category": "Concurrency",
+   "requirement": "Two simultaneous tasks both complete without interference",
+   "status": "COMPLETE",
+   "evidence": "statuses=['Completed', 'Completed']"
+  },
+  {
+   "id": 35,
+   "category": "Security regression",
+   "requirement": "Path traversal refused; secret-looking text is never stored in memory; auth enforced (test 4)",
+   "status": "COMPLETE",
+   "evidence": "traversal content leaked=False, secret in memory store=False"
+  }
+ ]
+}

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RIO — Command Center</title>
+<style>
+:root{--bg:#070b14;--panel:#0d1424;--panel2:#111a30;--line:#1e2c4a;--txt:#e8eefc;--mut:#8fa3c8;--acc:#38bdf8;--acc2:#818cf8;--ok:#34d399;--warn:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 600px at 70% -10%,#16264a 0,var(--bg) 55%);color:var(--txt);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid var(--line)}
+.orb{width:44px;height:44px;border-radius:50%;background:conic-gradient(from 0deg,var(--acc),var(--acc2),var(--acc));display:grid;place-items:center;font-weight:800;color:#04101f;box-shadow:0 0 24px #38bdf866}
+h1{font-size:20px;margin:0;letter-spacing:2px}.sub{color:var(--mut);font-size:12px}
+.pill{margin-left:auto;font-size:12px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ok)}
+main{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;padding:16px 22px;max-width:1400px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+.card h2{font-size:13px;letter-spacing:1.5px;color:var(--mut);margin:0 0 12px;text-transform:uppercase}
+#chat{height:380px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px}
+.msg{max-width:88%;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.5;white-space:pre-wrap}
+.msg.user{align-self:flex-end;background:#1d3a5f}.msg.jarvis{align-self:flex-start;background:#0a1120;border:1px solid var(--line)}
+.msg .meta{font-size:11px;color:var(--acc);margin-bottom:4px}
+.pipe{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.step{font-size:11px;padding:5px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.step.on{color:#04101f;background:var(--acc);border-color:var(--acc);font-weight:700}
+.row{display:flex;gap:8px}input[type=text]{flex:1;background:#0a1120;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:12px;font-size:14px}
+button{background:linear-gradient(90deg,var(--acc),var(--acc2));border:0;color:#04101f;font-weight:700;padding:12px 16px;border-radius:10px;cursor:pointer}
+button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+button.mic.rec{background:var(--bad);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.chip{font-size:12px;padding:6px 9px;border:1px solid var(--line);border-radius:999px;cursor:pointer;color:var(--mut)}.chip:hover{color:var(--txt);border-color:var(--acc)}
+.task,.mem,.proj{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;font-size:13px;background:#0a112055}
+.badge{font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid var(--line)}
+.Completed{color:var(--ok)} .Failed{color:var(--bad)} .Awaiting{color:var(--warn)} .Cancelled{color:var(--mut)} .Partially{color:var(--warn)}
+.small{font-size:12px;color:var(--mut);line-height:1.5}.kv{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px dashed #1e2c4a33}
+a{color:var(--acc)} .approve{background:var(--ok)} .reject{background:transparent;border:1px solid var(--bad);color:var(--bad)}
+</style></head><body>
+<header><div class="orb">R</div><div><h1>RIO</h1><div class="sub">Personal AI Command Center · local AI, cloned voice, OCR, streaming, intelligent routing and fail-safe safety live — Windows/Android hardware validation pending</div></div><div class="pill" id="health">● connecting…</div><button id="estop" onclick="emergencyStop()" style="margin-left:auto;background:#b91c1c;color:#fff;border:2px solid #fecaca;font-weight:700;padding:10px 16px;border-radius:10px;cursor:pointer">🛑 EMERGENCY STOP</button></header><div id="safetyBanner" style="display:none;background:#7f1d1d;color:#fff;padding:10px 14px;border-radius:10px;margin:10px 0;font-weight:600"></div>
+<main>
+<section>
+  <div class="card"><h2>Conversation — Master Agent</h2>
+    <div id="chat"></div>
+    <div class="pipe" id="pipe"><span class="step" data-s="0">Understand</span><span class="step" data-s="1">Plan</span><span class="step" data-s="2">Permission</span><span class="step" data-s="3">Execute</span><span class="step" data-s="4">Verify</span><span class="step" data-s="5">Reflect</span></div>
+    <div class="row"><input type="text" id="inp" placeholder='Try: Evaluate my idea: an AI stock prediction platform' onkeydown="if(event.key==='Enter')send()"><button class="mic ghost" id="mic" onclick="voice()">🎤 Push-to-talk</button><button class="mic ghost" id="miclocal" onclick="voiceLocal()">🎙 Local mic (Whisper)</button><button onclick="send()">Send</button><select id="voiceEngine" title="Voice engine: Auto picks the cloned Ananta voice (XTTS service), then Piper. Piper is fast; XTTS is the cloned voice and slower."><option value="auto">Voice: Auto</option><option value="xtts">Voice: Ananta clone</option><option value="piper">Voice: Piper (fast)</option><option value="elevenlabs">Voice: ElevenLabs</option></select><button class="ghost" onclick="speakLast()">🔊 Speak</button><button class="ghost" onclick="stopSpeak()">⏹ Stop speaking</button></div>
+    <div class="chips">
+      <span class="chip" onclick="quick(this)">What can you do?</span><span class="chip" onclick="quick(this)">Explain RAG to me</span><span class="chip" onclick="quick(this)">Open YouTube</span><span class="chip" onclick="quick(this)">Create a folder called RioTest</span><span class="chip" onclick="quick(this)">Evaluate my idea: an AI-powered stock prediction platform</span><span class="chip" onclick="quick(this)">Remember that we chose PostgreSQL with pgvector for RIO</span><span class="chip" onclick="quick(this)">What do you remember?</span><span class="chip" onclick="quick(this)">Send a WhatsApp message to Teja saying I will call him later</span><span class="chip" onclick="quick(this)">Compare two architecture recommendations for a personal AI agent</span><span class="chip" onclick="quick(this)">Open Notepad</span><span class="chip" onclick="quick(this)">Continue the project we discussed</span><span class="chip" onclick="quick(this)">Create a document called status-report</span><span class="chip" onclick="quick(this)">List files</span><span class="chip" onclick="quick(this)">Stop</span>
+    </div>
+  </div>
+  <div class="card"><h2>Live Tasks & Approvals</h2><div id="tasks"><span class="small">No tasks yet.</span></div></div>
+</section>
+<aside>
+  <div class="card"><h2>Agents</h2>
+    <div class="kv"><span>Master Agent</span><span class="badge Completed">active</span></div>
+    <div class="kv"><span>Browser / Desktop / File Agents</span><span class="badge Completed">tools live*</span></div>
+    <div class="kv"><span>Research Agent</span><span class="badge Completed">KB live</span></div>
+    <div class="kv"><span>Project Intelligence Agent</span><span class="badge Completed">live</span></div>
+    <div class="kv"><span>Communication Agent</span><span class="badge Awaiting">approval-gated</span></div>
+    <div class="kv"><span>Coding Agent</span><span class="badge">Phase 6</span></div>
+    <p class="small">*Desktop launch is recorded + verified as intent in the web MVP; real window control needs the Windows local runtime (Phase 3). RIO says so instead of faking it.</p>
+  </div>
+  <div class="card"><h2>Permissions</h2>
+    <div class="kv"><span>Level 1 — Low risk</span><span class="badge Completed">auto when enabled</span></div>
+    <div class="kv"><span>Level 2 — Sensitive (send/share)</span><span class="badge Awaiting">ask first</span></div>
+    <div class="kv"><span>Level 3 — Critical (delete/pay)</span><span class="badge Failed">strong confirm</span></div>
+    <p class="small">Emergency stop: type “Stop”. Every task is audit-logged below.</p>
+  </div>
+  <div class="card"><h2>Memory (persistent, editable)</h2><div id="memory"><span class="small">Loading…</span></div></div>
+  <div class="card"><h2>Projects</h2><div id="projects"><span class="small">No projects yet — evaluate an idea to create one.</span></div></div>
+  <div class="card"><h2>Model Providers</h2><div id="providers"><span class="small">OpenAI / Claude / Gemini adapters need API keys (Phase 4). Local routing + simulated collaboration views are live so the workflow can be tested honestly.</span></div></div>
+  <div class="card"><h2>Connected Device</h2><div id="device"><span class="small">Checking local agent…</span></div></div>
+  <div class="card"><h2>Tools Registry</h2><div id="tools"><span class="small">Loading…</span></div></div>
+  <div class="card"><h2>Integrations</h2>
+    <div class="kv"><span>WhatsApp</span><span class="badge Awaiting">not connected — approval outbox only</span></div>
+    <div class="kv"><span>Email</span><span class="badge">not connected</span></div>
+    <div class="kv"><span>YouTube (browser)</span><span class="badge Completed">navigation live</span></div>
+    <div class="kv"><span>Calendar</span><span class="badge">not connected</span></div>
+    <p class="small">Statuses are real: nothing here claims a connection that does not exist.</p>
+  </div>
+  <div class="card"><h2>Email (approval-gated)</h2><div id="emails"><span class="small">Loading…</span></div></div>
+  <div class="card"><h2>WhatsApp (official Cloud API)</h2><div id="whatsapp"><span class="small">Loading…</span></div></div>
+  <div class="card"><h2>Audit Log</h2><div id="audit" class="small"></div></div>
+</aside>
+</main>
+<script>
+const _fetch = window.fetch.bind(window);
+window.fetch = async (url, opts = {}) => { opts.headers = Object.assign({}, opts.headers, { 'X-Jarvis-Token': localStorage.getItem('jarvisToken') || '' }); let r = await _fetch(url, opts); if (r.status === 401 && String(url).includes('/api/')) { const t = prompt('RIO API token required.\nFind it in backend/data/.api_token on the machine running RIO and paste it here (asked once):'); if (t) { localStorage.setItem('jarvisToken', t.trim()); opts.headers['X-Jarvis-Token'] = t.trim(); r = await _fetch(url, opts); } } return r; };
+const $=id=>document.getElementById(id); let lastText='';
+function addMsg(who,text,meta){const d=document.createElement('div');d.className='msg '+who;d.innerHTML=(meta?'<div class="meta">'+meta+'</div>':'')+text.replace(/</g,'&lt;');$('chat').appendChild(d);$('chat').scrollTop=1e6;if(who==='jarvis')lastText=text;}
+function quick(el){$('inp').value=el.textContent;send();}
+async function animatePipe(){const s=document.querySelectorAll('.step');s.forEach(x=>x.classList.remove('on'));for(let i=0;i<s.length;i++){s[i].classList.add('on');await new Promise(r=>setTimeout(r,110));}}
+async function send(){const text=$('inp').value.trim();if(!text)return;$('inp').value='';addMsg('user',text);animatePipe();
+ const r=await fetch('/api/message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});const t=await r.json();
+ let extra=''; if(t.result&&t.result.url)extra='\n↗ Open: '+t.result.url; if(t.result&&t.result.analysis){const a=t.result.analysis;extra+='\nScores: Technical '+a.scores.technicalFeasibility+' · Cost '+a.scores.costEfficiency+' · Risk '+a.scores.riskLevel+'\nRisks: '+a.risks.join(' | ');}
+ if(t.result&&t.result.collaboration){extra+='\nSynthesis: '+t.result.collaboration.synthesis+'\nMode: '+t.result.collaboration.mode;}
+ addMsg('jarvis',(t.result?t.result.detail:'')+extra,`${t.agent} · ${t.intent} · Level ${t.permissionLevel} · ${t.status}`); if(t.result&&t.result.url)window.open(t.result.url,'_blank'); refresh();}
+async function act(id,approve){await fetch('/api/approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({taskId:id,approve})});refresh();}
+async function delMem(id){await fetch('/api/memory',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});refresh();}
+async function refresh(){try{const s=await (await fetch('/api/state')).json();paintSafety(s.safety);$('health').textContent='● online — RIO backend v0.2 · Final Completion';
+ $('tasks').innerHTML=s.tasks.length?s.tasks.map(t=>`<div class="task"><b>${t.input.replace(/</g,'&lt;')}</b><br><span class="small">${t.agent} · Level ${t.permissionLevel}</span> <span class="badge ${t.status.split(' ')[0]}">${t.status}</span>${t.status==='Awaiting Approval'?` <button class="approve" onclick="act('${t.id}',true)">Approve</button> <button class="reject" onclick="act('${t.id}',false)">Reject</button>`:''}<br><span class="small">${(t.result?t.result.detail:'').replace(/</g,'&lt;').slice(0,300)}</span></div>`).join(''):'<span class="small">No tasks yet.</span>';
+ const mem=[...(s.memory.semantic||[]),...(s.memory.projects||[])];
+ $('memory').innerHTML=mem.length?mem.slice(-8).reverse().map(m=>`<div class="mem">${m.text.replace(/</g,'&lt;')}<br><span class="small">${m.category} · ${new Date(m.ts).toLocaleString()}</span> <a href="#" onclick="delMem('${m.id}');return false">delete</a></div>`).join(''):'<span class="small">Nothing stored yet.</span>';
+ $('projects').innerHTML=s.projects.length?s.projects.map(p=>`<div class="proj"><b>${p.name.replace(/</g,'&lt;')}</b><br><span class="small">${p.analysis.recommendation}</span></div>`).join(''):'<span class="small">No projects yet — evaluate an idea to create one.</span>';
+ if(s.providers)$('providers').innerHTML=s.providers.map(p=>`<div class="kv"><span>${p.name} <span class="small">(${p.model})</span></span>${p.configured===null?'<span class="badge Completed">local</span>':p.configured?'<span class="badge Completed">key configured</span>':'<span class="badge Failed">no key — honest views only</span>'}</div>`).join('')+'<div class="small">Voice: cloned Ananta voice via the local XTTS v2 service (free, offline; status at /api/voice/service), Piper TTS fallback, whisper.cpp STT — all on this machine via /api/voice/*. Cloud generation (OpenAI + Anthropic) is live-verified; Gemini awaits its key.</div>';
+ try{const em=await (await fetch('/api/email/history')).json();$('emails').innerHTML=em.emails&&em.emails.length?em.emails.slice(0,6).map(r=>`<div class="kv"><span>${r.dir==='in'?'📥':'📤'} ${(r.subject||'').replace(/</g,'&lt;')} <span class="small">→ ${(r.to||[]).join(', ')}</span></span><span class="badge ${r.status.split(' ')[0]}">${r.status}</span></div>`).join(''):'<span class="small">No emails yet. Draft via POST /api/email/draft; sending needs your approval here in spirit — approve with /api/email/send. Provider: see Settings status.</span>';}catch(e){}
+ try{const wa=await (await fetch('/api/whatsapp/history')).json();$('whatsapp').innerHTML=wa.messages&&wa.messages.length?wa.messages.slice(0,6).map(r=>`<div class="kv"><span>${r.dir==='in'?'📥':'📤'} ${(r.body||'').replace(/</g,'&lt;').slice(0,60)} <span class="small">${r.to}</span></span><span class="badge ${r.status.split(' ')[0]}">${r.status}</span></div>`).join(''):'<span class="small">No WhatsApp messages yet. Drafts require approval before sending; delivery status arrives by webhook.</span>';}catch(e){}
+ $('audit').innerHTML=s.audit.map(a=>`${new Date(a.ts).toLocaleTimeString()} — ${a.detail.replace(/</g,'&lt;')}`).join('<br>');
+}catch(e){$('health').textContent='● offline — start backend: node backend/server.js';}}
+function voice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('Speech recognition is not supported in this browser. Use Chrome/Edge, or type instead.');return;}const r=new SR();r.lang='en-IN';$('mic').classList.add('rec');$('mic').textContent='🔴 Listening…';r.onresult=e=>{$('inp').value=e.results[0][0].transcript;send();};r.onend=()=>{$('mic').classList.remove('rec');$('mic').textContent='🎤 Push-to-talk';};r.start();}
+let mediaRec=null,mediaChunks=[];
+async function voiceLocal(){ // Fully-local path: record -> whisper.cpp on this machine -> Master Agent. Audio never leaves the PC.
+ if(mediaRec){mediaRec.stop();return;}
+ try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+ mediaRec=new MediaRecorder(stream);mediaChunks=[];
+ mediaRec.ondataavailable=e=>mediaChunks.push(e.data);
+ mediaRec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());$('miclocal').textContent='🎙 Local mic (Whisper)';$('miclocal').classList.remove('rec');
+  const blob=new Blob(mediaChunks,{type:mediaRec.mimeType||'audio/webm'});
+  const buf=await blob.arrayBuffer();let bin='';const bytes=new Uint8Array(buf);for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+  addMsg('j','🎙 Transcribing locally with whisper.cpp…');
+  try{const r=await fetch('/api/voice/transcribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({audioBase64:btoa(bin)})});const d=await r.json();
+   if(r.ok&&d.text){$('inp').value=d.text;send();}else addMsg('j','🎙 Local transcription failed: '+(d.error||r.status));}catch(e){addMsg('j','🎙 Local transcription request failed.');}
+  mediaRec=null;};
+ $('miclocal').classList.add('rec');$('miclocal').textContent='🔴 Recording — click to stop';mediaRec.start();
+ }catch(e){alert('Microphone unavailable: '+e.message);}}
+let piperAudio=null;let speakCtl=null;
+async function speakLast(){if(!lastText)return;stopSpeak();
+ // Engine from the Voice selector (default Auto). Stop speaking aborts the
+ // request, which also cancels any in-flight XTTS service generation.
+ const eng=($('voiceEngine')||{}).value||'auto';
+ speakCtl=new AbortController();
+ try{const r=await fetch('/api/voice/speak',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:lastText.slice(0,400),engine:eng}),signal:speakCtl.signal});const d=await r.json();
+  if(r.ok&&d.audioBase64){piperAudio=new Audio('data:audio/'+(d.format==='mp3'?'mpeg':'wav')+';base64,'+d.audioBase64);piperAudio.play();addMsg('j','🔊 Speaking with '+(d.engine||'local TTS')+'.');return;}
+  addMsg('j','🔊 Local TTS unavailable ('+(d.error||r.status)+') — using the browser voice instead.');}catch(e){if(e&&e.name==='AbortError'){addMsg('j','🔊 Speech stopped.');return;}addMsg('j','🔊 Local TTS request failed — using the browser voice instead.');}
+ speechSynthesis.speak(new SpeechSynthesisUtterance(lastText.slice(0,400)));}
+function stopSpeak(){speechSynthesis.cancel();if(speakCtl){try{speakCtl.abort();}catch(e){}speakCtl=null;}if(piperAudio){try{piperAudio.pause();}catch(e){}piperAudio=null;}}
+async function emergencyStop(){ stopSpeak(); try{ const r=await (await fetch('/api/emergency-stop',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json(); }catch(e){} refresh(); }
+async function emergencyResume(){ try{ await fetch('/api/emergency-resume',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}); }catch(e){} refresh(); }
+function paintSafety(sv){ const b=$('safetyBanner'); if(sv&&sv.stopped){ b.style.display='block'; b.innerHTML='🛑 EMERGENCY STOP ACTIVE — engaged '+(sv.since||'')+' by '+(sv.by||'')+'. All tool execution is refused by the backend. <button onclick="emergencyResume()" style="margin-left:10px;background:#fff;color:#7f1d1d;font-weight:700;border:0;padding:6px 12px;border-radius:8px;cursor:pointer">Resume execution</button>'; } else { b.style.display='none'; b.innerHTML=''; } }
+async function refreshDevice(){try{const d=await (await fetch('/api/device/status')).json();$('device').innerHTML=d.online?`<div class="kv"><span>Local agent (${d.agent.platform})</span><span class="badge Completed">online</span></div><div class="small">Pairing-authenticated · localhost only · approved roots enforced</div>`:`<div class="kv"><span>Local agent</span><span class="badge Failed">offline</span></div><div class="small">${(d.detail||'').replace(/</g,'&lt;')}</div>`;}catch(e){$('device').innerHTML='<span class="small">Device status unavailable.</span>';}
+ try{const t=await (await fetch('/api/tools')).json();$('tools').innerHTML=t.tools.map(x=>`<div class="kv"><span>${x.name}</span><span class="badge">L${x.level} · ${x.agent}</span></div>`).join('');}catch(e){}}
+setInterval(refreshDevice,8000);
+addMsg('jarvis','Hello, Karna. I am RIO — your personal AI agent, fully live. I think in steps (understand → plan → permission → execute → verify → reflect), I remember your decisions, I collaborate across AI models, and I speak in your cloned Ananta voice. Try one of the chips below, or give me a task in your own words.','Master Agent · ready');
+refresh(); refreshDevice(); setInterval(refresh,5000);
+</script></body></html>

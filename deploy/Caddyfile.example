@@ -1,0 +1,14 @@
+# Caddy reverse proxy for RIO — automatic HTTPS via Let's Encrypt.
+# Replace jarvis.example.com with your real domain (DNS A record -> this host).
+# Do NOT expose the dev backend (port 4177) directly to the internet.
+jarvis.example.com {
+    reverse_proxy 127.0.0.1:4177
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer"
+    }
+    log {
+        output file /var/log/jarvis/access.log
+    }
+}
